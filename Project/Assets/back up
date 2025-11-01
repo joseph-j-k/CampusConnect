@@ -1,0 +1,297 @@
+<!-- ParentRegistraion.php -->
+
+<?php
+include("../assets/connection/connection.php");
+session_start();
+if(isset($_POST['btn_submit']))
+{
+	$Name=$_POST['txt_name'];
+	$Email=$_POST['txt_email'];
+	$Contact=$_POST['txt_contact'];
+	$Relation=$_POST['radio'];
+	$Address=$_POST['txt_address'];
+	$Password=$_POST['txt_password'];
+	$insQry="insert into tbl_parent(parent_name,parent_email,parent_contact,parent_relation,parent_address,parent_password,teacher_id) values ('".$Name."','".$Email."','".$Contact."','".$Relation."','".$Address."','".$Password."','".$_SESSION['tid']."')";
+	
+	
+	
+	
+	
+ if($con->query($insQry))
+   {
+	   ?>
+       <script> 
+       alert("inserted");
+	   window.location="ParentRegistration.php?Cid=<?php echo $_GET['Cid']?>";
+	         </script>
+
+        <?php
+   }
+
+}
+if(isset($_GET['did']))
+{
+	$DelQry="delete from tbl_parent where parent_id='".$_GET['did']."' ";
+	if($con->query($DelQry))
+	{
+		?>
+		<script>
+		alert("Deleted");
+		window.location="ParentRegistration.php?Cid=<?php echo $_GET['Cid']?>";
+        </script>
+        <?php
+	}
+
+}
+
+
+?>
+
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+</head>
+
+<body>
+<form id="form1" name="form1" method="post" action="">
+  <table width="392" border="1">
+    <tr>
+      <td width="78">Name</td>
+      <td width="298"><label for="txt_name"></label>
+      <input type="text" name="txt_name" id="txt_name" /></td>
+    </tr>
+    <tr>
+      <td>Email</td>
+      <td><label for="txt_email"></label>
+      <input type="text" name="txt_email" id="txt_email" /></td>
+    </tr>
+    <tr>
+      <td>Contact</td>
+      <td><label for="txt_contact"></label>
+      <input type="text" name="txt_contact" id="txt_contact" /></td>
+    </tr>
+    <tr>
+      <td>Relation</td>
+      <td><input type="radio" name="radio" id="radio_father" value="Father" />
+      <label for="radio_father">Father 
+        <input type="radio" name="radio" id="radio_mother" value="Mother" />
+      Mother 
+      <input type="radio" name="radio" id="radio_gurdian" value="Gurdian" />Gurdian<br />
+      </label></td>
+    </tr>
+    <tr>
+      <td>Address</td>
+      <td><label for="txt_address"></label>
+      <textarea name="txt_address" id="txt_address" cols="45" rows="5"></textarea></td>
+    </tr>
+    <tr>
+      <td>Password</td>
+      <td><label for="txt_password"></label>
+      <input type="text" name="txt_password" id="txt_password" /></td>
+    </tr>
+    <tr>
+      <td colspan="2"><div align="center">
+        <input type="submit" name="btn_submit" id="btn_submit" value="Submit" />
+      </div></td>
+    </tr>
+  </table>
+  <p>&nbsp;</p>
+  <table width="200" border="1">
+    <tr>
+      <td>Sl.No</td>
+      <td>Name</td>
+      <td>Email</td>
+      <td>Contact</td>
+      <td>Address</td>
+      <td>Relation</td>
+      <td>Action</td>
+    </tr>
+    <?php
+	$i=0;
+	$selQry="select * from tbl_parent p inner join tbl_teacher t on t.teacher_id=p.teacher_id where t.teacher_id='".$_SESSION['tid']."' ";
+	$selRow=$con->query($selQry);
+	while($selData=$selRow->fetch_assoc())
+	{
+		$i++;
+		
+		?>
+        
+	
+    <tr>
+      <td><?php echo $i ?></td>
+      <td><?php echo $selData['parent_name'] ?></td>
+      <td><?php echo $selData['parent_email'] ?></td>
+      <td><?php echo $selData['parent_contact'] ?></td>
+      <td><?php echo $selData['parent_relation'] ?></td>
+      <td><?php echo $selData['parent_address'] ?></td>
+      <td><a href="ParentRegistration.php?did=<?php echo $selData['parent_id']?>">Delete</a>||<a href="StudentRegistration.php?Pid=<?php echo $selData['parent_id']?>&Cid=<?php echo $_GET['Cid']?>">Add Student</a>
+       </td>
+    </tr>
+    <?php
+	}
+	?>
+  </table>
+  <p>&nbsp;</p>
+</form>
+</body>
+
+</html>
+
+
+
+
+<!-- Student Registration.php -->
+
+<?php
+include("../assets/connection/connection.php");
+session_start();
+if(isset($_POST['btn_submit']))
+{
+	
+	$Name=$_POST['txt_name'];
+	$Email=$_POST['txt_email'];
+	$Rollno=$_POST['txt_rollno'];
+	$Password=$_POST['txt_pass'];
+	
+	
+	
+	$insqry="insert into tbl_student(student_name,student_email,student_rollno,student_password,parent_id,class_id) values ('".$Name."','".$Email."','".$Rollno."','".$Password."','".$_GET['Pid']."','".$_GET['Cid']."')";
+	if($con->query($insqry))
+	{
+		?>
+        <script>
+		alert("Inserted");
+		window.location="StudentRegistration.php";
+		</script>
+        <?php
+	}
+	else
+	{
+		$upQry="update tbl_student set student_name='".$Name."', student_email='".$Email."', student_password='".$Password."' where student_id='".$sid."' ";
+		if($con->query($upQry))
+		{
+			?>
+			<script>
+			alert("Updated");
+			window.location="StudentRegistration.php";
+			</script>
+			<?php
+		}
+	}
+}
+
+if(isset($_GET['did']))
+{
+	$DelQry="delete from tbl_student where student_id='".$_GET['did']."' ";
+	if($con->query($DelQry))
+	{
+		?>
+		<script>
+		alert("Deleted");
+		window.location="StudentRegistration.php";
+        </script>
+        <?php
+	}
+
+}
+?>
+
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+</head>
+
+<body>
+<form id="form1" name="form1" method="post" action="">
+  <table width="200" border="1">
+    <tr>
+      <td>Name</td>
+      <td><label for="txt_name"></label>
+      <input type="text" name="txt_name" id="txt_name" /></td>
+    </tr>
+    <tr>
+      <td>Email</td>
+      <td><label for="txt_email"></label>
+      <input type="text" name="txt_email" id="txt_email" /></td>
+    </tr>
+  	 
+    <tr>
+      <td>Rollno</td>
+      <td><label for="txt_rollno"></label>
+      <input type="text" name="txt_rollno" id="txt_rollno" /></td>
+    </tr>
+    <tr>
+      <td>Password</td>
+      <td><label for="txt_pass"></label>
+      <input type="text" name="txt_pass" id="txt_pass" /></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><input type="submit" name="btn_submit" id="btn_submit" value="Submit" /></td>
+    </tr>
+  </table>
+  <p>&nbsp;</p>
+  <table width="471" border="1">
+    <tr>
+      <td width="41">Sl.no</td>
+      <td width="46">Name</td>
+      <td width="47">Email</td>
+      <td width="91">Department</td>
+      <td width="56">Course</td>
+      <td width="56">Class</td>
+      <td width="54">Rollno</td>
+      <td width="90">Action</td>
+    </tr>
+    <?php
+	$i=0;
+	$selqry="select * from tbl_student s inner join tbl_class c on s.class_id=c.class_id inner join tbl_course co on c.course_id=co.course_id inner join tbl_department d on d.department_id=co.department_id inner join tbl_parent p on p.parent_id=s.parent_id inner join tbl_teacher t on t.teacher_id=p.teacher_id where t.teacher_id='".$_SESSION['tid']."' ";
+	$selRow=$con->query($selqry);
+	while($selData=$selRow->fetch_assoc())
+	{
+		$i++;
+	?>
+    <tr>
+      <td><?php echo $i ?></td>
+      <td><?php echo $selData['student_name'] ?></td>
+      <td><?php echo $selData['student_email'] ?></td>
+      <td><?php echo $selData['department_name'] ?></td>
+      <td><?php echo $selData['course_name'] ?></td>
+      <td><?php echo $selData['class_name'] ?></td>
+      <td><?php echo $selData['student_rollno'] ?></td>
+      <td>
+      <a href="StudentRegistration.php?did=<?php echo $selData['student_id']?>">Delete</a>
+        <a href="StudentRegistration.php?eid=<?php echo $selData['student_id']?>">Edit</a>
+      
+      </td>
+    </tr>
+    <?php
+	}
+	?>
+  </table>
+  <p>&nbsp;</p>
+</form>
+
+</body>
+</html>
+
+<script src="../Assets/JQ/jQuery.js"></script> 
+<script>
+function getCourse(did)
+{
+
+	$.ajax({
+	  url:"../Assets/Ajaxpages/AjaxCourse.php?did="+did,
+	  success: function(html){
+		$("#sel_course").html(html);
+	  }
+	});
+}
+
+</script>
